@@ -12,6 +12,8 @@
 <section class="panel"><h2>Контроль конфигурации</h2><div id="summary" class="status">Нет назначений.</div><div id="conflicts"></div><div class="actions"><button id="generate" class="primary">Сгенерировать C-каркас</button><button id="downloadC">Скачать main.c</button><button id="downloadH">Скачать config.h</button></div></section>
 <section class="panel wide"><h2>Результат генерации</h2><div class="sub">Стартовый код настройки GPIO и включения тактирования выбранной периферии. Для полноценной сборки добавьте STM32CubeL1 HAL/CMSIS и startup/linker-файлы.</div><pre id="code">// Нажмите «Сгенерировать C-каркас»</pre></section>
 <section class="panel wide"><h2>Состав микроконтроллера</h2><div class="grid2"><div><h3>Цифровые интерфейсы</h3><div class="muted">USART1/2/3 · SPI1/2 · I2C1/2 · USB FS · SWD/JTAG</div><h3 class="section">Таймеры</h3><div class="muted">TIM2/3/4/6/7/9/10/11 · PWM · Input Capture · Output Compare</div></div><div><h3>Аналоговые и специальные</h3><div class="muted">ADC1 · DAC1/2 · COMP1/2 · LCD · Touch sensing · RTC · IWDG/WWDG · DMA · CRC · PWR</div><h3 class="section">Память / ядро</h3><div class="muted">Cortex-M3 · Flash 512 KB · SRAM 80 KB · EEPROM 16 KB (проверьте точную ревизию заказа)</div></div></div></section>
+
+<section class="panel wide"><h2>ST-LINK · Прошивка</h2><div class="sub">Работа через STM32CubeProgrammer CLI и встроенный/подключённый ST-LINK. Для прошивки нужен уже собранный файл HEX, ELF или BIN.</div><div class="actions section"><button id="stlink-check" class="primary">Проверить ST-LINK</button><button id="stlink-select">Выбрать прошивку</button><button id="stlink-flash" class="primary" disabled>Прошить + проверить + Reset</button></div><div id="stlink-file" class="status">Файл прошивки не выбран.</div><div id="stlink-status" class="status warn">Ожидание проверки подключения.</div><pre id="stlink-log" style="max-height:220px">STM32CubeProgrammer CLI будет вызван из настольной версии приложения.</pre><div class="sub warning">Внимание: BIN записывается с адреса 0x08000000. Убедитесь, что выбран файл именно для STM32L152RET6. Генератор C-каркаса в текущей версии ещё не формирует полноценный проект, готовый к компиляции.</div></section>
 </main><div class="foot">Pinout reference: STMicroelectronics DS10002, STM32L151xE/STM32L152xE, package LQFP64. Назначения AF в этом релизе являются стартовым набором, а не исчерпывающей таблицей.</div>
 <script>
 const pins=[
@@ -62,4 +64,5 @@ save.onclick=()=>{updateSystem();localStorage.setItem('stm32l152re-config',JSON.
 load.onclick=()=>{let x=localStorage.getItem('stm32l152re-config');if(x){cfg=JSON.parse(x);renderAll()}else alert('Сохранённая конфигурация не найдена.')};
 import.onclick=()=>file.click();file.onchange=async e=>{try{cfg=JSON.parse(await e.target.files[0].text());renderAll()}catch(err){alert('Не удалось прочитать JSON: '+err.message)}};
 renderAll();
-</script></body></html>
+</script><script src="stlink.js"></script>
+</body></html>
