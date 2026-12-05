@@ -5,25 +5,115 @@
   "package": "LQFP64",
   "core": "ARM Cortex-M3",
   "maxCoreClockHz": 32000000,
-  "memory": { "flashBytes": 524288, "sramBytes": 81920, "eepromBytes": 16384 },
+  "memory": {
+    "flashBytes": 524288,
+    "sramBytes": 81920,
+    "eepromBytes": 16384
+  },
   "gpioCount": 51,
   "peripherals": {
     "gpio": 1,
-    "adc": [{"instance":"ADC1","resolutionBits":12,"maxChannels":21}],
-    "dac": [{"instance":"DAC","channels":2,"resolutionBits":12}],
-    "opamp": [{"instance":"OPAMP1"},{"instance":"OPAMP2"}],
-    "comparator": [{"instance":"COMP1"},{"instance":"COMP2"}],
-    "i2c": [{"instance":"I2C1"},{"instance":"I2C2"}],
-    "usart": [{"instance":"USART1"},{"instance":"USART2"},{"instance":"USART3"},{"instance":"UART4"},{"instance":"UART5"}],
-    "spi": [{"instance":"SPI1"},{"instance":"SPI2"},{"instance":"SPI3"}],
-    "i2s": [{"instance":"I2S2"},{"instance":"I2S3"}],
-    "usb": [{"instance":"USB_FS_DEVICE","mode":"device"}],
-    "timers": ["TIM2","TIM3","TIM4","TIM6","TIM7","TIM9","TIM10","TIM11"],
+    "adc": [
+      {
+        "instance": "ADC1",
+        "resolutionBits": 12,
+        "maxChannels": 21
+      }
+    ],
+    "dac": [
+      {
+        "instance": "DAC",
+        "channels": 2,
+        "resolutionBits": 12
+      }
+    ],
+    "opamp": [
+      {
+        "instance": "OPAMP1"
+      },
+      {
+        "instance": "OPAMP2"
+      }
+    ],
+    "comparator": [
+      {
+        "instance": "COMP1"
+      },
+      {
+        "instance": "COMP2"
+      }
+    ],
+    "i2c": [
+      {
+        "instance": "I2C1"
+      },
+      {
+        "instance": "I2C2"
+      }
+    ],
+    "usart": [
+      {
+        "instance": "USART1"
+      },
+      {
+        "instance": "USART2"
+      },
+      {
+        "instance": "USART3"
+      },
+      {
+        "instance": "UART4"
+      },
+      {
+        "instance": "UART5"
+      }
+    ],
+    "spi": [
+      {
+        "instance": "SPI1"
+      },
+      {
+        "instance": "SPI2"
+      },
+      {
+        "instance": "SPI3"
+      }
+    ],
+    "i2s": [
+      {
+        "instance": "I2S2"
+      },
+      {
+        "instance": "I2S3"
+      }
+    ],
+    "usb": [
+      {
+        "instance": "USB_FS_DEVICE",
+        "mode": "device"
+      }
+    ],
+    "timers": [
+      "TIM2",
+      "TIM3",
+      "TIM4",
+      "TIM6",
+      "TIM7",
+      "TIM9",
+      "TIM10",
+      "TIM11"
+    ],
     "rtc": 1,
     "dmaChannels": 12,
-    "lcd": {"controller":true,"maxSegments":32,"maxCom":8},
+    "lcd": {
+      "controller": true,
+      "maximumConfiguration": "4x32 or 8x28"
+    },
     "touchSensingChannels": 23,
-    "watchdogs": ["IWDG","WWDG"],
+    "watchdogs": [
+      "IWDG",
+      "WWDG"
+    ],
     "crc": 1
   },
   "notIntegrated": {
@@ -32,7 +122,10 @@
   },
   "boot": {
     "systemMemoryBootloader": true,
-    "interfaces": ["USART","USB_DFU"],
+    "interfaces": [
+      "USART",
+      "USB_DFU"
+    ],
     "note": "Exact bootloader interface availability depends on silicon revision and AN2606 bootloader table. This is the factory ROM bootloader, not a user flash-resident bootloader."
   },
   "source": [
