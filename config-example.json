@@ -1,0 +1,7 @@
+{
+  "device": "STM32L152RET6",
+  "package": "LQFP64",
+  "system": {"clockSource":"MSI","sysclk":32,"hse":8,"lse":"off","library":"HAL","debug":"SWD"},
+  "gpio": {"PA5":{"mode":"Output","pull":"None","type":"Push-pull","speed":"Low","level":"Low","label":"LED_STATUS"}},
+  "peripherals": {"USART1":{"enabled":true,"TX":"PA9","RX":"PA10","modeNote":"115200 8N1"}}
+}
