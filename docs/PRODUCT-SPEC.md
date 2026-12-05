@@ -5,61 +5,34 @@ Prefer ready-made functional modules over a full chip-peripheral laboratory. A u
 
 ## Main workflow
 1. Create/open a device profile for STM32L152RET6.
-2. Add one or more modules from the catalog.
-3. Choose a preset (for example UART debug 115200 8N1, I2C standard 100 kHz, SPI master mode 0, ADC single channel + DMA, PWM output).
-4. Assign or auto-select pins from the verified package pin-mux database.
-5. Review resource conflicts and module dependencies.
-6. Generate project sources, build, and optionally flash.
-7. Save the whole profile or export/import an individual module preset.
+2. Add modules from the catalog and choose presets.
+3. Assign pins and validate package-specific alternate functions.
+4. Review resource, clock, DMA and interrupt conflicts.
+5. Press **Build firmware**; generate source, compile and create ELF/HEX/BIN only on successful compilation.
+6. Press **Flash firmware** separately; select the built image or an external image, then program/verify/reset through ST-LINK.
+7. Display live compiler and programmer output in the application terminal.
 
-## Module model
-Each module should declare:
-- stable module ID and display name;
-- hardware peripheral instance(s) consumed;
-- required and optional signals;
-- validated pin alternatives with AF number;
-- small set of user-facing parameters and defaults;
-- clock dependencies;
-- DMA/interrupt needs;
-- source template and initialization/deinitialization hooks;
-- validation rules and known board-level requirements.
-
-## Initial built-in templates
-- UART console: USART, TX/RX, baud rate, 8N1, optional RX DMA.
-- I2C master: SCL/SDA, 100/400 kHz, own address optional.
-- SPI master: SCK/MISO/MOSI, mode 0–3, clock divider, CS as GPIO.
-- ADC input: selected analog input(s), sampling time, optional DMA circular mode.
-- DAC output: DAC_OUT1/2, trigger optional.
-- PWM output: timer/channel, frequency and duty.
-- USB device: supported device class template where hardware/library support is verified.
-- RTC calendar, watchdog, GPIO/EXTI, LCD, touch sensing, COMP and OPAMP.
-- Optional external W5500/ENC28J60 Ethernet module over SPI.
+## Current release boundary
+- Firmware build pipeline currently generates and compiles GPIO-only profiles against STM32CubeL1 HAL/CMSIS and the STM32L152xE startup/linker configuration.
+- The GUI's other peripheral editors are not yet fully implemented in the generator. Any enabled unsupported block must stop the build with an explicit diagnostic; never silently omit it.
+- Clock startup currently uses internal HSI 16 MHz. The displayed clock settings must not be represented as applied to the generated binary until full clock-tree generation is implemented.
+- GPIO alternate mode is only a scaffold; a peripheral-specific AF selection and initialization routine is required before it can be considered a working peripheral.
+- This is not yet a complete all-peripheral product release. Each added module requires parameter-to-HAL code generation, validated pin mux, clock dependencies, compile tests and hardware smoke tests.
 
 ## Windows release/build policy
 - Do not trigger a Windows build on ordinary commits or intermediate fixes.
-- Run the Windows 11 x64 packaging workflow manually only after the agreed feature set is implemented, reviewed and the release candidate is ready for final verification.
-- Publish the installer/archive only after that final build succeeds.
+- Run the Windows x64 packaging workflow manually only after the agreed feature set is reviewed and ready.
+- Publish the archive only after that final packaging job succeeds.
 
-## Generation target
-A conventional STM32CubeL1 HAL project that can be opened in STM32CubeIDE and built with the GNU Arm Embedded toolchain. Generated application code is separated from user code and module templates. Generate a flashable HEX/BIN only after a successful compile. Include ELF/map/logs for diagnostics.
+## Toolchain requirements
+- Windows 10/11 x64 and Python 3.11 for packaging.
+- Arm GNU Toolchain (arm-none-eabi) on the user's PC, available on PATH or via ARM_GCC.
+- STM32CubeProgrammer on the user's PC, available on PATH or standard ST installation path, or via STM32_PROGRAMMER_CLI.
+- Internet access for the first build to download the official STM32CubeL1 source archive.
 
 ## Boot/programming
-- Primary programming backend: ST-LINK over SWD, matching the user's existing STM32CubeProgrammer workflow.
-- The Windows desktop app locates the official STM32_Programmer_CLI.exe, checks connected probes, accepts existing HEX/ELF/BIN images, writes them, verifies the written data and resets the target.
-- For BIN images use the STM32L152RET6 Flash base address 0x08000000; HEX/ELF retain their embedded address information.
-- Never silently erase or program when no firmware file is selected; require explicit user confirmation before flashing.
-- Clearly distinguish the ST-LINK/SWD programming path from the STM32 factory ROM USB DFU bootloader.
-- USB DFU and ROM bootloader transports remain out of scope until the exact MCU bootloader support and board wiring are independently verified.
-- A generated C scaffold is not a flashable firmware image. Only offer “build and flash” once complete STM32CubeL1/CMSIS/startup/linker/toolchain project generation and a successful build are implemented.
-- Optional custom bootloader may be added later as a separate module with explicit Flash layout, update transport, image integrity checks and recovery behavior.
-
-## Validation gates
-- Do not show a pin as compatible until its package-specific AF mapping is verified.
-- Reject two modules claiming the same pin or exclusive peripheral instance.
-- Detect clock, DMA, interrupt and timer-channel conflicts.
-- Validate requested frequencies against clock tree and peripheral limits.
-- Warn when an external module needs board-level wiring, pull-ups, crystal, power or level shifting.
-- Every module preset needs a smoke-test or documented hardware validation status.
-
-## Not a goal
-No full graphical CubeMX clock-tree editor, exhaustive low-level register GUI or huge configuration surface. Keep advanced parameters behind an optional “Advanced” foldout.
+- Primary programming backend: ST-LINK over SWD using the official STM32_Programmer_CLI.exe.
+- Accept HEX, ELF and BIN; BIN base address is 0x08000000; verify and reset after writing.
+- Keep build and flash as separate explicit user actions.
+- Require explicit confirmation before programming.
+- Clearly distinguish ST-LINK/SWD from factory ROM USB DFU.
