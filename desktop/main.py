@@ -16,7 +16,7 @@ import webview
 
 PART = "STM32L152RET6"
 FLASH_BASE = 0x08000000
-GPIO_PORTS = set("ABCDEFG")
+GPIO_PORTS = set("ABCDEFGH")
 
 
 def app_root() -> Path:
@@ -130,6 +130,11 @@ def validate_config(config: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
             raise ValueError(f"Недопустимый номер вывода: {pin}")
         if not isinstance(settings, dict):
             raise ValueError(f"Настройки {pin} имеют неверный формат.")
+        mode = settings.get("mode", "Input")
+        if mode not in ("Input", "Output", "Analog"):
+            raise ValueError(f"{pin}: режим {mode} пока не поддержан генератором. Для Alternate требуется выбор конкретной функции AF и периферийный драйвер.")
+        if settings.get("speed", "Low") == "Very high":
+            raise ValueError(f"{pin}: Very high speed не поддерживается текущим профилем STM32L1 HAL.")
         result.append((pin, settings))
     unsupported = [name for name, cfg in config.get("peripherals", {}).items()
                    if cfg.get("enabled", True) and name not in ("GPIO",)]
@@ -278,15 +283,15 @@ def generate_main(gpio: list[tuple[str, dict[str, Any]]]) -> str:
         pull = {"None": "GPIO_NOPULL", "Pull-up": "GPIO_PULLUP", "Pull-down": "GPIO_PULLDOWN"}.get(cfg.get("pull"), "GPIO_NOPULL")
         speed = {"Low": "GPIO_SPEED_FREQ_LOW", "Medium": "GPIO_SPEED_FREQ_MEDIUM",
                  "High": "GPIO_SPEED_FREQ_HIGH", "Very high": "GPIO_SPEED_FREQ_VERY_HIGH"}.get(cfg.get("speed"), "GPIO_SPEED_FREQ_LOW")
+        if cfg.get("mode") == "Output" and cfg.get("type") == "Open-drain":
+            mode = "GPIO_MODE_OUTPUT_OD"
         lines += [f"    /* {pin}: {cfg.get('label', '')} */",
                   f"    gpio.Pin = GPIO_PIN_{number};", f"    gpio.Mode = {mode};",
                   f"    gpio.Pull = {pull};", f"    gpio.Speed = {speed};"]
-        if mode.startswith("GPIO_MODE_AF"):
-            lines.append("    gpio.Alternate = 0; /* GPIO alternate mode requires a peripheral-specific AF configuration. */")
-        lines.append(f"    HAL_GPIO_Init(GPIO{port}, &gpio);")
         if cfg.get("mode") == "Output":
             level = "GPIO_PIN_SET" if cfg.get("level") == "High" else "GPIO_PIN_RESET"
             lines.append(f"    HAL_GPIO_WritePin(GPIO{port}, GPIO_PIN_{number}, {level});")
+        lines.append(f"    HAL_GPIO_Init(GPIO{port}, &gpio);")
     lines += ["}", "", "void Error_Handler(void)", "{", "    __disable_irq();", "    while (1) { }", "}", "",
               "int main(void)", "{", "    HAL_Init();", "    SystemClock_Config();", "    MX_GPIO_Init();",
               "    while (1) { }", "}", ""]
