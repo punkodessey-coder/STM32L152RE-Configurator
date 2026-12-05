@@ -1,58 +1,49 @@
 # STM32L152RE Configurator
 
-A compact Windows configurator for **STM32L152RET6 (LQFP64)**. The goal is not to clone STM32CubeMX: it is a fast workflow built around ready-to-use peripheral modules, a small set of important settings, saved configurations and generated firmware projects.
+Windows desktop configurator for **STM32L152RET6 (LQFP64)**. It is intentionally a compact module-based utility rather than a full STM32CubeMX clone.
 
-## Product direction
+## Current desktop workflow
 
-- Select a module from a catalog and enable/disable it.
-- Configure only the settings that matter for common use.
-- Assign the module's required pins and detect pin conflicts.
-- Save reusable module presets and complete device profiles.
-- Generate a ready-to-build STM32CubeL1 HAL project, with optional LL/custom code where appropriate.
-- Build and flash from Windows, with clear status and logs.
+- Configure GPIO in the existing pinout UI and save/export the JSON profile.
+- Press **Собрать прошивку** to generate a project in `Documents/STM32L152RE-Projects/STM32L152RET6_Firmware`, compile it and create `firmware.elf`, `firmware.hex` and `firmware.bin`.
+- Press **Загрузить прошивку** to program a selected image using STM32CubeProgrammer CLI over ST-LINK/SWD. Programming verifies the written image and resets the MCU.
+- Build and programming logs are streamed to the in-app terminal.
 
-## Planned module catalog
+## Build prerequisites on the target PC
 
-| Module | Key settings |
-|---|---|
-| GPIO | mode, pull, output type, speed, initial level |
-| UART/USART | baud, data bits, parity, stop bits, TX/RX, optional DMA |
-| I2C | speed, addressing mode, SCL/SDA, optional DMA |
-| SPI | master/slave, mode, bit order, clock divider, SCK/MISO/MOSI/CS |
-| ADC | channel(s), resolution, sampling time, trigger, DMA |
-| DAC | channel 1/2, output buffer, trigger |
-| Timers/PWM | timer, channel, frequency, duty cycle |
-| USB FS | device mode and supported USB class templates |
-| RTC | clock source, calendar, alarms |
-| Watchdog | IWDG/WWDG timeout and prescaler |
-| LCD / touch sensing | basic controller and channel setup |
-| Analog | comparator and operational amplifier setup |
-| External Ethernet | optional W5500/ENC28J60 module over SPI, not an MCU-native peripheral |
+1. Windows 10/11 x64.
+2. Install **Arm GNU Toolchain (arm-none-eabi)** and add its `bin` folder to PATH. Alternatively set `ARM_GCC` to the full path of `arm-none-eabi-gcc.exe`.
+3. Install **STM32CubeProgrammer** and connect the board using its existing ST-LINK USB interface. The app searches the standard installation folders or PATH; alternatively set `STM32_PROGRAMMER_CLI`.
+4. Internet connection is required on the first firmware build so the app can download the official STM32CubeL1 source package from STMicroelectronics' GitHub repository.
 
-## Hardware limits
+The desktop application itself can be packaged separately from the ARM compiler and STM32CubeProgrammer. Those vendor tools are not bundled in the ZIP.
 
-STM32L152RET6 has no integrated Ethernet MAC/PHY. Ethernet support, if selected, must be an external-controller module and requires the corresponding hardware connected to SPI.
+## Supported generation scope in this release
 
-The factory system-memory bootloader is provided by ST. The app should offer supported entry/programming paths where available. A custom Flash-resident bootloader is a separate optional module, not a prerequisite for ordinary firmware generation.
+The generated and compiled firmware currently supports **GPIO-only profiles** (input, output, analog, and GPIO alternate-mode initialization scaffold). Clock startup is generated for the internal 16 MHz HSI clock. The current module editor also exposes other peripherals, but their complete HAL drivers and parameter generation are not yet implemented. If an enabled unsupported peripheral is present, the build is deliberately stopped with an explicit error instead of producing a misleading firmware image.
 
-Exact pin/alternate-function mappings, bootloader interfaces and electrical constraints must be verified against the device datasheet, reference manual and AN2606 before release. The current database is an initial capability inventory, not yet a complete pin-mux database.
+This is an early working build pipeline, not yet a complete all-peripheral release. Peripheral modules should be enabled for build only after their driver generation, pin-mux validation, clock setup and build tests have been implemented.
 
-## Current implementation status
+## ST-LINK programming
 
-This repository is being developed in stages. The current UI/configuration workspace is a prototype; it is **not yet** a complete firmware generator or a validated flashable image. The next milestones are the compact module catalog, module parameter presets, complete pin-mux validation, then HAL project generation and Windows programming integration.
+- Uses official `STM32_Programmer_CLI.exe` through SWD.
+- Accepts HEX, ELF and BIN files.
+- BIN images are written at Flash base `0x08000000`; HEX/ELF keep their embedded addresses.
+- Explicit confirmation is required before writing.
+- USB DFU is a separate bootloader transport and is not used by this ST-LINK path.
 
-## Windows build
+## Windows packaging
 
-Windows x64 packaging is performed only on manual request, not on every commit:
+Windows x64 packaging is intentionally **manual only**, not on each commit:
 
-1. Open the repository's **Actions** tab.
+1. Open the repository's Actions tab.
 2. Select **Windows desktop build**.
 3. Press **Run workflow**.
-4. Download the ZIP from the completed run's **Artifacts** section.
+4. Download the ZIP from the completed run's Artifacts section.
 
-Local build: run `./build-windows.ps1` in PowerShell with Python 3.11 installed.
+Local packaging: run `./build-windows.ps1` in PowerShell with Python 3.11 installed.
 
-## References
+## Hardware reference
 
 - [ST STM32L152RE product page](https://www.st.com/en/microcontrollers-microprocessors/stm32l152re.html)
 - [STM32L152RE datasheet DS10002](https://www.st.com/resource/en/datasheet/stm32l152re.pdf)
